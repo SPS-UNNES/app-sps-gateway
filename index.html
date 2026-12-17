@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SPs UNNES App Gateway</title>
+  <link rel="dns-prefetch" href="https://script.google.com" />
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23111827'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate(6,6)'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
@@ -15,6 +19,10 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scrollbar-gutter: stable;
+    }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -108,7 +116,7 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      min-width: 220px;
+      min-width: 240px;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
       padding: 8px;
     }
@@ -324,6 +332,61 @@
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 14px;
+    }
+
+    /* Skeleton loading (hanya tampil saat kunjungan pertama sebelum cache tersimpan) */
+    .skeleton-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px;
+      margin: -10px;
+    }
+
+    .skeleton-box {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.3s infinite linear;
+      border-radius: 8px;
+    }
+
+    .skeleton-title-bar {
+      width: 110px;
+      height: 15px;
+      margin-bottom: 20px;
+    }
+
+    .skeleton-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+
+    .skeleton-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .skeleton-line-name {
+      height: 14px;
+      width: 62%;
+    }
+
+    .skeleton-line-desc {
+      height: 12px;
+      width: 86%;
+    }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-box { animation: none; }
     }
 
     /* Modal PIN / Password */
@@ -571,9 +634,7 @@
       <input type="text" id="searchInput" class="search-input" placeholder="Cari aplikasi..." />
     </div>
 
-    <div id="appsContainer">
-      <p class="empty-state">Memuat daftar aplikasi...</p>
-    </div>
+    <div id="appsContainer"></div>
   </main>
 
   <!-- Modal Verifikasi PIN / Password -->
@@ -617,6 +678,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIqE97VBOJzdAqD7ppA30pXILSrMUBmFJyur3ZDCZLW1T3QwFJES0C40ciMHG-Vyy1GQ/exec";
+    const CACHE_STORAGE_KEY = "sps_unnes_gateway_apps_v1";
 
     const icons = {
       ujian: `
@@ -704,6 +766,76 @@
       return Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : icons.pengaturan;
     }
 
+    function sanitizeApp(app) {
+      const locked = Boolean(app && app.locked);
+      const parsedUrutan = Number(app && app.urutan);
+      return {
+        id: Number(app && app.id) || 0,
+        kategori: String((app && app.kategori) || "Lainnya"),
+        nama: String((app && app.nama) || ""),
+        deskripsi: String((app && app.deskripsi) || ""),
+        url: locked ? "" : String((app && app.url) || ""),
+        ikon: String((app && app.ikon) || "pengaturan").trim().toLowerCase(),
+        urutan: Number.isFinite(parsedUrutan) ? parsedUrutan : 999,
+        status: String((app && app.status) || "aktif").trim().toLowerCase(),
+        locked
+      };
+    }
+
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.apiUrl !== API_URL || !Array.isArray(parsed.apps)) {
+          return null;
+        }
+        return parsed.apps.map(sanitizeApp);
+      } catch {
+        return null;
+      }
+    }
+
+    function writeCache(apps) {
+      try {
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+          apiUrl: API_URL,
+          updatedAt: Date.now(),
+          apps
+        }));
+      } catch {
+        // Abaikan jika penyimpanan browser penuh / diblokir (mode privat ketat)
+      }
+    }
+
+    function updateSyncLabel(apps, suffix = "") {
+      const lockedCount = apps.filter(a => a.locked && a.status !== "maintenance").length;
+      const base = lockedCount > 0
+        ? `Tersinkron: ${apps.length} aplikasi (${lockedCount} terkunci)`
+        : `Tersinkron: ${apps.length} aplikasi aktif`;
+      syncStatus.textContent = suffix ? `${base} · ${suffix}` : base;
+    }
+
+    function renderSkeleton() {
+      const card = `
+        <div class="skeleton-card">
+          <div class="skeleton-box skeleton-icon"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton-box skeleton-line-name"></div>
+            <div class="skeleton-box skeleton-line-desc"></div>
+          </div>
+        </div>`;
+      container.innerHTML = `
+        <section class="category-section" aria-label="Memuat daftar aplikasi">
+          <div class="skeleton-box skeleton-title-bar"></div>
+          <div class="apps-grid">${card}${card}${card}</div>
+        </section>
+        <section class="category-section" aria-hidden="true">
+          <div class="skeleton-box skeleton-title-bar"></div>
+          <div class="apps-grid">${card}${card}${card}</div>
+        </section>`;
+    }
+
     function openPinModal(app) {
       selectedApp = app;
       isVerifying = false;
@@ -754,9 +886,9 @@
       const filtered = portalApps
         .map((app, index) => ({ app, index }))
         .filter(({ app }) =>
-          String(app.nama || "").toLowerCase().includes(q) ||
-          String(app.deskripsi || "").toLowerCase().includes(q) ||
-          String(app.kategori || "").toLowerCase().includes(q)
+          app.nama.toLowerCase().includes(q) ||
+          app.deskripsi.toLowerCase().includes(q) ||
+          app.kategori.toLowerCase().includes(q)
         );
 
       if (filtered.length === 0) {
@@ -804,24 +936,55 @@
         `).join("");
     }
 
-    async function loadData() {
-      container.innerHTML = `<p class="empty-state">Memuat daftar aplikasi...</p>`;
+    async function loadData({ background = false, forceRefresh = false } = {}) {
+      if (!background) {
+        renderSkeleton();
+        syncStatus.textContent = "Memuat daftar aplikasi...";
+      } else {
+        syncStatus.textContent = forceRefresh ? "Menyinkronkan ulang..." : "Memeriksa pembaruan...";
+      }
+
       try {
-        const res = await fetch(API_URL, { redirect: "follow" });
+        const requestUrl = forceRefresh ? `${API_URL}?refresh=1&t=${Date.now()}` : API_URL;
+        const fetchOpts = forceRefresh
+          ? { redirect: "follow", cache: "no-store" }
+          : { redirect: "follow" };
+
+        const res = await fetch(requestUrl, fetchOpts);
         if (!res.ok) throw new Error("Server mengembalikan status " + res.status);
 
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Gagal membaca data dari API.");
 
-        portalApps = Array.isArray(data.apps) ? data.apps : [];
-        const lockedCount = portalApps.filter(a => a.locked && a.status !== "maintenance").length;
-        syncStatus.textContent = lockedCount > 0
-          ? `Tersinkron: ${portalApps.length} aplikasi (${lockedCount} terkunci)`
-          : `Tersinkron: ${portalApps.length} aplikasi aktif`;
-        renderApps(searchInput.value);
+        const nextApps = Array.isArray(data.apps) ? data.apps.map(sanitizeApp) : [];
+        const hasChanged = JSON.stringify(nextApps) !== JSON.stringify(portalApps);
+
+        writeCache(nextApps);
+
+        if (!background || hasChanged) {
+          portalApps = nextApps;
+          renderApps(searchInput.value);
+        }
+
+        updateSyncLabel(nextApps);
       } catch (err) {
+        if (background && portalApps.length > 0) {
+          updateSyncLabel(portalApps, "gagal cek terbaru");
+          return;
+        }
         syncStatus.textContent = "Gagal tersinkron";
         container.innerHTML = `<div class="error-state">Gagal mengambil menu: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function init() {
+      const cachedApps = readCache();
+      if (cachedApps && cachedApps.length > 0) {
+        portalApps = cachedApps;
+        renderApps(searchInput.value);
+        loadData({ background: true, forceRefresh: false });
+      } else {
+        loadData({ background: false, forceRefresh: false });
       }
     }
 
@@ -928,10 +1091,10 @@
     document.addEventListener("click", () => userDropdown.classList.remove("open"));
     document.getElementById("reloadBtn").addEventListener("click", () => {
       userDropdown.classList.remove("open");
-      loadData();
+      loadData({ background: portalApps.length > 0, forceRefresh: true });
     });
 
-    loadData();
+    init();
   </script>
 </body>
 </html>
