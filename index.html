@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>App SPS Gateway</title>
+  <title>SPs UNNES App Gateway</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23111827'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate(6,6)'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #ffffff;
@@ -42,6 +43,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .brand {
@@ -52,11 +54,13 @@
       color: var(--text-main);
       font-weight: 700;
       font-size: 15px;
+      white-space: nowrap;
     }
 
     .brand-icon {
       width: 34px;
       height: 34px;
+      flex-shrink: 0;
       border-radius: 10px;
       background: #111827;
       color: #ffffff;
@@ -65,7 +69,7 @@
       justify-content: center;
     }
 
-    .user-menu { position: relative; }
+    .user-menu { position: relative; flex-shrink: 0; }
 
     .user-btn {
       display: flex;
@@ -209,10 +213,20 @@
       border-radius: 16px;
       text-decoration: none;
       color: inherit;
-      transition: background-color 0.15s ease;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .app-card:hover { background-color: var(--surface-hover); }
+
+    .app-card:focus {
+      outline: none;
+    }
+
+    .app-card:focus-visible {
+      outline: 2px solid transparent;
+      background-color: var(--surface-hover);
+      box-shadow: 0 0 0 2px #cbd5e1, 0 0 0 5px rgba(15, 23, 42, 0.05);
+    }
 
     .app-card:hover .app-icon {
       transform: translateY(-2px);
@@ -292,6 +306,8 @@
     @media (max-width: 600px) {
       .apps-grid { grid-template-columns: 1fr; }
       .container { padding-top: 28px; }
+      .navbar { padding: 0 16px; }
+      .brand { font-size: 14px; gap: 10px; }
     }
   </style>
 </head>
@@ -308,7 +324,7 @@
             <rect x="14" y="14" width="7" height="7" rx="1"></rect>
           </svg>
         </span>
-        <span>App Gateway</span>
+        <span>SPs UNNES App Gateway</span>
       </a>
 
       <div class="user-menu">
