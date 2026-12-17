@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Gateway</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface-hover: #f8fafc;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .navbar {
+      height: 64px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+
+    .navbar-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #111827;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-menu { position: relative; }
+
+    .user-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      color: #374151;
+      transition: background-color 0.15s ease;
+    }
+
+    .user-btn:hover { background: #f3f4f6; }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #374151;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 220px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 8px;
+    }
+
+    .dropdown.open { display: block; }
+
+    .dropdown-info {
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dropdown button {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .dropdown button:hover { background: #f3f4f6; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 480px;
+      margin-bottom: 40px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 16px 0 46px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: #cbd5e1;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .category-section { margin-bottom: 44px; }
+
+    .category-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 28px;
+    }
+
+    .app-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px;
+      margin: -10px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.15s ease;
+    }
+
+    .app-card:hover { background-color: var(--surface-hover); }
+
+    .app-card:hover .app-icon {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .app-card.disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .app-icon {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .app-info { min-width: 0; flex: 1; }
+
+    .app-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-maint {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 24px 0;
+    }
+
+    .error-state {
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .apps-grid { grid-template-columns: 1fr; }
+      .container { padding-top: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="./" class="brand">
+        <span class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </span>
+        <span>App Gateway</span>
+      </a>
+
+      <div class="user-menu">
+        <button class="user-btn" id="userBtn" type="button">
+          <span class="avatar">P</span>
+          <span>Portal</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="dropdown" id="userDropdown">
+          <div class="dropdown-info" id="syncStatus">Sumber data: Google Sheets</div>
+          <button type="button" id="reloadBtn">Muat ulang daftar menu</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Aplikasi</h1>
+    <p class="page-subtitle">Akses layanan dan sistem informasi dalam satu pintu.</p>
+
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="Cari aplikasi..." />
+    </div>
+
+    <div id="appsContainer">
+      <p class="empty-state">Memuat daftar aplikasi...</p>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzIqE97VBOJzdAqD7ppA30pXILSrMUBmFJyur3ZDCZLW1T3QwFJES0C40ciMHG-Vyy1GQ/exec";
+
+    const icons = {
+      ujian: `
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2942" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="3" fill="#fef9c3" stroke="#eab308"></rect>
+          <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" stroke="#0f2942"></path>
+          <circle cx="12" cy="16" r="0.8" fill="#0f2942"></circle>
+        </svg>`,
+      sbvt: `
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2942" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" fill="#e0f2fe" stroke="#0f2942"></path>
+          <path d="M9 12l2 2 4-4" stroke="#eab308" stroke-width="2.2"></path>
+        </svg>`,
+      ruang: `
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2942" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2" fill="#e0f2fe" stroke="#0f2942"></rect>
+          <path d="M9 21v-8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v8" fill="#fef9c3" stroke="#eab308"></path>
+          <path d="M8 7h2M14 7h2" stroke="#0f2942"></path>
+        </svg>`,
+      pengaturan: `
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2942" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" fill="#fef08a" stroke="#eab308"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 9 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>`
+    };
+
+    let portalApps = [];
+    const container = document.getElementById("appsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const syncStatus = document.getElementById("syncStatus");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    function getIconSvg(name) {
+      const key = String(name || "").trim().toLowerCase();
+      return Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : icons.pengaturan;
+    }
+
+    function renderApps(keyword = "") {
+      if (portalApps.length === 0) {
+        container.innerHTML = `<p class="empty-state">Belum ada aplikasi aktif di sheet "Apps".</p>`;
+        return;
+      }
+
+      const q = keyword.trim().toLowerCase();
+      const filtered = portalApps.filter(app =>
+        String(app.nama || "").toLowerCase().includes(q) ||
+        String(app.deskripsi || "").toLowerCase().includes(q) ||
+        String(app.kategori || "").toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="empty-state">Tidak ada aplikasi yang cocok dengan pencarian.</p>`;
+        return;
+      }
+
+      const grouped = filtered.reduce((acc, app) => {
+        const kat = app.kategori || "Lainnya";
+        if (!acc[kat]) acc[kat] = [];
+        acc[kat].push(app);
+        return acc;
+      }, {});
+
+      container.innerHTML = Object.entries(grouped)
+        .map(([kategori, items]) => `
+          <section class="category-section">
+            <h2 class="category-title">${escapeHtml(kategori)}</h2>
+            <div class="apps-grid">
+              ${items.map(app => {
+                const isMaint = app.status === "maintenance";
+                const href = isMaint ? "#" : safeUrl(app.url);
+                const targetAttr = isMaint ? "" : `target="_blank" rel="noopener noreferrer"`;
+                return `
+                  <a href="${escapeHtml(href)}" ${targetAttr} class="app-card ${isMaint ? "disabled" : ""}">
+                    <div class="app-icon">${getIconSvg(app.ikon)}</div>
+                    <div class="app-info">
+                      <div class="app-name">
+                        ${escapeHtml(app.nama)}
+                        ${isMaint ? `<span class="badge-maint">Perbaikan</span>` : ""}
+                      </div>
+                      <div class="app-desc" title="${escapeHtml(app.deskripsi)}">${escapeHtml(app.deskripsi)}</div>
+                    </div>
+                  </a>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `).join("");
+    }
+
+    async function loadData() {
+      container.innerHTML = `<p class="empty-state">Memuat daftar aplikasi...</p>`;
+      try {
+        const res = await fetch(API_URL, { redirect: "follow" });
+        if (!res.ok) throw new Error("Server mengembalikan status " + res.status);
+
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Gagal membaca data dari API.");
+
+        portalApps = Array.isArray(data.apps) ? data.apps : [];
+        syncStatus.textContent = `Tersinkron: ${portalApps.length} aplikasi aktif`;
+        renderApps(searchInput.value);
+      } catch (err) {
+        syncStatus.textContent = "Gagal tersinkron";
+        container.innerHTML = `<div class="error-state">Gagal mengambil menu: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    searchInput.addEventListener("input", (e) => renderApps(e.target.value));
+
+    const userBtn = document.getElementById("userBtn");
+    const userDropdown = document.getElementById("userDropdown");
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.classList.toggle("open");
+    });
+    document.addEventListener("click", () => userDropdown.classList.remove("open"));
+    document.getElementById("reloadBtn").addEventListener("click", () => {
+      userDropdown.classList.remove("open");
+      loadData();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
