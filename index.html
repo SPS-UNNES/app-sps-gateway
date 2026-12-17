@@ -213,7 +213,16 @@
       border-radius: 16px;
       text-decoration: none;
       color: inherit;
+      background: transparent;
+      border: none;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
       transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button.app-card {
+      width: calc(100% + 20px);
     }
 
     .app-card:hover { background-color: var(--surface-hover); }
@@ -255,10 +264,17 @@
     .app-info { min-width: 0; flex: 1; }
 
     .app-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 15px;
       font-weight: 600;
       color: var(--text-main);
       margin-bottom: 2px;
+      min-width: 0;
+    }
+
+    .app-name-text {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -274,14 +290,25 @@
 
     .badge-maint {
       display: inline-block;
+      flex-shrink: 0;
       font-size: 11px;
       padding: 1px 6px;
-      margin-left: 6px;
       border-radius: 6px;
       background: #fef3c7;
       color: #92400e;
       font-weight: 600;
-      vertical-align: middle;
+    }
+
+    .badge-lock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
     }
 
     .empty-state {
@@ -299,6 +326,194 @@
       font-size: 14px;
     }
 
+    /* Modal PIN / Password */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pin-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .pin-input-wrap {
+      position: relative;
+    }
+
+    .pin-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 44px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pin-input:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .toggle-pin-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toggle-pin-btn:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .pin-error {
+      display: none;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .pin-error.visible { display: block; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e5e7eb;
+    }
+
+    .btn-primary {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1f2937;
+    }
+
+    .pin-success-box {
+      display: none;
+    }
+
+    .pin-success-box.visible {
+      display: block;
+    }
+
+    .pin-success-text {
+      font-size: 13px;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
     @media (max-width: 900px) {
       .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -308,6 +523,7 @@
       .container { padding-top: 28px; }
       .navbar { padding: 0 16px; }
       .brand { font-size: 14px; gap: 10px; }
+      .modal-card { padding: 20px; }
     }
   </style>
 </head>
@@ -360,6 +576,45 @@
     </div>
   </main>
 
+  <!-- Modal Verifikasi PIN / Password -->
+  <div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-icon" id="pinModalIcon"></div>
+        <div>
+          <h2 class="modal-title" id="pinModalTitle">Akses Terkunci</h2>
+          <p class="modal-subtitle">Masukkan PIN atau password untuk melanjutkan.</p>
+        </div>
+      </div>
+
+      <form id="pinForm" autocomplete="off">
+        <label class="pin-label" for="pinInput">PIN / Password</label>
+        <div class="pin-input-wrap">
+          <input type="password" id="pinInput" class="pin-input" placeholder="Masukkan PIN atau password" required />
+          <button type="button" id="togglePinBtn" class="toggle-pin-btn" aria-label="Tampilkan password" title="Tampilkan / sembunyikan">
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <div class="pin-error" id="pinError" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="pinCancelBtn">Batal</button>
+          <button type="submit" class="btn btn-primary" id="pinSubmitBtn">Buka Aplikasi</button>
+        </div>
+      </form>
+
+      <div class="pin-success-box" id="pinSuccessBox">
+        <div class="pin-success-text" id="pinSuccessText">Akses berhasil diverifikasi. Klik tombol di bawah jika tab baru belum terbuka otomatis.</div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="pinSuccessCloseBtn">Tutup</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="pinOpenLink">Buka Aplikasi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzIqE97VBOJzdAqD7ppA30pXILSrMUBmFJyur3ZDCZLW1T3QwFJES0C40ciMHG-Vyy1GQ/exec";
 
@@ -388,10 +643,43 @@
         </svg>`
     };
 
+    const lockIconSvg = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>`;
+
+    const eyeOpenSvg = `
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>`;
+
+    const eyeOffSvg = `
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>`;
+
     let portalApps = [];
+    let selectedApp = null;
+    let isVerifying = false;
+
     const container = document.getElementById("appsContainer");
     const searchInput = document.getElementById("searchInput");
     const syncStatus = document.getElementById("syncStatus");
+
+    const pinModal = document.getElementById("pinModal");
+    const pinModalIcon = document.getElementById("pinModalIcon");
+    const pinModalTitle = document.getElementById("pinModalTitle");
+    const pinForm = document.getElementById("pinForm");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+    const pinSubmitBtn = document.getElementById("pinSubmitBtn");
+    const pinCancelBtn = document.getElementById("pinCancelBtn");
+    const togglePinBtn = document.getElementById("togglePinBtn");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const pinSuccessBox = document.getElementById("pinSuccessBox");
+    const pinOpenLink = document.getElementById("pinOpenLink");
+    const pinSuccessCloseBtn = document.getElementById("pinSuccessCloseBtn");
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -416,6 +704,46 @@
       return Object.prototype.hasOwnProperty.call(icons, key) ? icons[key] : icons.pengaturan;
     }
 
+    function openPinModal(app) {
+      selectedApp = app;
+      isVerifying = false;
+      pinModalIcon.innerHTML = getIconSvg(app.ikon);
+      pinModalTitle.textContent = app.nama;
+      pinInput.value = "";
+      pinInput.type = "password";
+      eyeIcon.innerHTML = eyeOpenSvg;
+      togglePinBtn.setAttribute("aria-label", "Tampilkan password");
+      pinError.textContent = "";
+      pinError.classList.remove("visible");
+      pinSubmitBtn.disabled = false;
+      pinSubmitBtn.textContent = "Buka Aplikasi";
+      pinForm.style.display = "block";
+      pinSuccessBox.classList.remove("visible");
+      pinOpenLink.href = "#";
+      pinModal.classList.add("open");
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function closePinModal() {
+      if (isVerifying) return;
+      pinModal.classList.remove("open");
+      pinInput.value = "";
+      pinError.classList.remove("visible");
+      selectedApp = null;
+    }
+
+    function showPinError(message) {
+      pinError.textContent = message;
+      pinError.classList.add("visible");
+    }
+
+    function showPinSuccess(url, appName) {
+      pinForm.style.display = "none";
+      pinOpenLink.href = url;
+      pinOpenLink.textContent = `Buka ${appName}`;
+      pinSuccessBox.classList.add("visible");
+    }
+
     function renderApps(keyword = "") {
       if (portalApps.length === 0) {
         container.innerHTML = `<p class="empty-state">Belum ada aplikasi aktif di sheet "Apps".</p>`;
@@ -423,21 +751,23 @@
       }
 
       const q = keyword.trim().toLowerCase();
-      const filtered = portalApps.filter(app =>
-        String(app.nama || "").toLowerCase().includes(q) ||
-        String(app.deskripsi || "").toLowerCase().includes(q) ||
-        String(app.kategori || "").toLowerCase().includes(q)
-      );
+      const filtered = portalApps
+        .map((app, index) => ({ app, index }))
+        .filter(({ app }) =>
+          String(app.nama || "").toLowerCase().includes(q) ||
+          String(app.deskripsi || "").toLowerCase().includes(q) ||
+          String(app.kategori || "").toLowerCase().includes(q)
+        );
 
       if (filtered.length === 0) {
         container.innerHTML = `<p class="empty-state">Tidak ada aplikasi yang cocok dengan pencarian.</p>`;
         return;
       }
 
-      const grouped = filtered.reduce((acc, app) => {
-        const kat = app.kategori || "Lainnya";
+      const grouped = filtered.reduce((acc, entry) => {
+        const kat = entry.app.kategori || "Lainnya";
         if (!acc[kat]) acc[kat] = [];
-        acc[kat].push(app);
+        acc[kat].push(entry);
         return acc;
       }, {});
 
@@ -446,22 +776,28 @@
           <section class="category-section">
             <h2 class="category-title">${escapeHtml(kategori)}</h2>
             <div class="apps-grid">
-              ${items.map(app => {
+              ${items.map(({ app, index }) => {
                 const isMaint = app.status === "maintenance";
+                const isLocked = Boolean(app.locked) && !isMaint;
+                const innerHtml = `
+                  <div class="app-icon">${getIconSvg(app.ikon)}</div>
+                  <div class="app-info">
+                    <div class="app-name">
+                      <span class="app-name-text">${escapeHtml(app.nama)}</span>
+                      ${isLocked ? `<span class="badge-lock" title="Dilindungi PIN / Password">${lockIconSvg}</span>` : ""}
+                      ${isMaint ? `<span class="badge-maint">Perbaikan</span>` : ""}
+                    </div>
+                    <div class="app-desc" title="${escapeHtml(app.deskripsi)}">${escapeHtml(app.deskripsi)}</div>
+                  </div>
+                `;
+
+                if (isLocked) {
+                  return `<button type="button" class="app-card" data-locked-index="${index}">${innerHtml}</button>`;
+                }
+
                 const href = isMaint ? "#" : safeUrl(app.url);
                 const targetAttr = isMaint ? "" : `target="_blank" rel="noopener noreferrer"`;
-                return `
-                  <a href="${escapeHtml(href)}" ${targetAttr} class="app-card ${isMaint ? "disabled" : ""}">
-                    <div class="app-icon">${getIconSvg(app.ikon)}</div>
-                    <div class="app-info">
-                      <div class="app-name">
-                        ${escapeHtml(app.nama)}
-                        ${isMaint ? `<span class="badge-maint">Perbaikan</span>` : ""}
-                      </div>
-                      <div class="app-desc" title="${escapeHtml(app.deskripsi)}">${escapeHtml(app.deskripsi)}</div>
-                    </div>
-                  </a>
-                `;
+                return `<a href="${escapeHtml(href)}" ${targetAttr} class="app-card ${isMaint ? "disabled" : ""}">${innerHtml}</a>`;
               }).join("")}
             </div>
           </section>
@@ -478,13 +814,108 @@
         if (!data.ok) throw new Error(data.error || "Gagal membaca data dari API.");
 
         portalApps = Array.isArray(data.apps) ? data.apps : [];
-        syncStatus.textContent = `Tersinkron: ${portalApps.length} aplikasi aktif`;
+        const lockedCount = portalApps.filter(a => a.locked && a.status !== "maintenance").length;
+        syncStatus.textContent = lockedCount > 0
+          ? `Tersinkron: ${portalApps.length} aplikasi (${lockedCount} terkunci)`
+          : `Tersinkron: ${portalApps.length} aplikasi aktif`;
         renderApps(searchInput.value);
       } catch (err) {
         syncStatus.textContent = "Gagal tersinkron";
         container.innerHTML = `<div class="error-state">Gagal mengambil menu: ${escapeHtml(err.message)}</div>`;
       }
     }
+
+    container.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-locked-index]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.lockedIndex);
+      const app = portalApps[idx];
+      if (app) openPinModal(app);
+    });
+
+    pinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedApp || isVerifying) return;
+
+      const pinValue = pinInput.value.trim();
+      if (!pinValue) {
+        showPinError("PIN atau password wajib diisi.");
+        pinInput.focus();
+        return;
+      }
+
+      isVerifying = true;
+      pinSubmitBtn.disabled = true;
+      pinSubmitBtn.textContent = "Memverifikasi...";
+      pinError.classList.remove("visible");
+
+      try {
+        // Menggunakan text/plain agar terhindar dari CORS preflight (OPTIONS) pada Apps Script
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "verifyPin",
+            id: selectedApp.id,
+            nama: selectedApp.nama,
+            pin: pinValue
+          }),
+          redirect: "follow"
+        });
+
+        if (!res.ok) throw new Error("Server mengembalikan status " + res.status);
+        const data = await res.json();
+
+        if (!data.ok) {
+          showPinError(data.error || "PIN atau password salah.");
+          pinInput.select();
+          return;
+        }
+
+        const targetUrl = safeUrl(data.url);
+        if (targetUrl === "#") {
+          showPinError("URL tujuan tidak valid. Periksa data di spreadsheet.");
+          return;
+        }
+
+        const popup = window.open(targetUrl, "_blank");
+        if (popup) {
+          popup.opener = null;
+          isVerifying = false;
+          closePinModal();
+        } else {
+          showPinSuccess(targetUrl, selectedApp.nama);
+        }
+      } catch (err) {
+        showPinError("Gagal terhubung ke server: " + err.message);
+      } finally {
+        isVerifying = false;
+        pinSubmitBtn.disabled = false;
+        pinSubmitBtn.textContent = "Buka Aplikasi";
+      }
+    });
+
+    togglePinBtn.addEventListener("click", () => {
+      const showing = pinInput.type === "text";
+      pinInput.type = showing ? "password" : "text";
+      eyeIcon.innerHTML = showing ? eyeOpenSvg : eyeOffSvg;
+      togglePinBtn.setAttribute("aria-label", showing ? "Tampilkan password" : "Sembunyikan password");
+      pinInput.focus();
+    });
+
+    pinCancelBtn.addEventListener("click", closePinModal);
+    pinSuccessCloseBtn.addEventListener("click", closePinModal);
+    pinOpenLink.addEventListener("click", () => {
+      setTimeout(() => closePinModal(), 100);
+    });
+    pinModal.addEventListener("click", (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pinModal.classList.contains("open")) {
+        closePinModal();
+      }
+    });
 
     searchInput.addEventListener("input", (e) => renderApps(e.target.value));
 
