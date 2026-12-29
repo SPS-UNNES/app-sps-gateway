@@ -279,9 +279,19 @@
       -webkit-user-drag: none;
     }
 
+    .app-icon-img.app-icon-img-wide {
+      width: 48px;
+      height: 48px;
+    }
+
     .modal-icon .app-icon-img {
       width: 28px;
       height: 28px;
+    }
+
+    .modal-icon .app-icon-img.app-icon-img-wide {
+      width: 38px;
+      height: 38px;
     }
 
     .app-info { min-width: 0; flex: 1; }
@@ -776,8 +786,9 @@
       }
     }
 
-    function renderImgIcon(src, alt) {
-      return `<img class="app-icon-img" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" />`;
+    function renderImgIcon(src, alt, extraClass = "") {
+      const cls = extraClass ? `app-icon-img ${extraClass}` : "app-icon-img";
+      return `<img class="${cls}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" />`;
     }
 
     function getIconSvg(name) {
@@ -797,6 +808,12 @@
       if (["tesis", "disertasi", "pendaftaran", "tesis-disertasi", "icon-tesis.png", "form", "formulir"].includes(iconKey)) {
         return renderImgIcon("icon-tesis.png", altText);
       }
+      if (["icon-ktm.jpeg", "icon-ktm.png", "icon-ktm.webp"].includes(iconKey)) {
+        return renderImgIcon(iconKey, altText, "app-icon-img-wide");
+      }
+      if (["ktm", "admin-ktm", "kartu-mahasiswa", "icon-ktm.jpg", "icon ktm.jpeg"].includes(iconKey)) {
+        return renderImgIcon("icon-ktm.jpg", altText, "app-icon-img-wide");
+      }
 
       // 2. Pencocokan otomatis berdasarkan nama aplikasi
       if (
@@ -808,6 +825,9 @@
       }
       if (appName.includes("tesis") || appName.includes("disertasi")) {
         return renderImgIcon("icon-tesis.png", altText);
+      }
+      if (appName.includes("ktm")) {
+        return renderImgIcon("icon-ktm.jpg", altText, "app-icon-img-wide");
       }
 
       // 3. Fallback ke ikon SVG bawaan
