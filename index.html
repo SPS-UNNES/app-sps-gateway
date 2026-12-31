@@ -812,7 +812,7 @@
       const appName = String((app && app.nama) || "").trim().toLowerCase();
       const altText = (app && app.nama) ? app.nama : "Ikon aplikasi";
 
-      // 1. Jika kolom "ikon" di sheet diisi key atau nama file gambar
+      // 1. Jika kolom "ikon" di sheet diisi nama file atau key khusus
       if (["dashboard", "icon-dashboard.png", "statistik", "grafik", "chart"].includes(iconKey)) {
         return renderImgIcon("icon-dashboard.png", altText);
       }
@@ -825,14 +825,17 @@
       if (["ktm", "admin-ktm", "kartu-mahasiswa", "icon-ktm.jpg", "icon ktm.jpeg"].includes(iconKey)) {
         return renderImgIcon("icon-ktm.jpg", altText, "app-icon-img-wide");
       }
-      if (["icon-library.png", "icon-library.jpeg", "icon-library.webp"].includes(iconKey)) {
+      if (["icon-bebas-perpus.png", "icon-bebas-perpus.jpeg", "icon-bebas-perpus.webp"].includes(iconKey)) {
+        return renderImgIcon(iconKey, altText);
+      }
+      if (["bebas-perpus", "bebas perpus", "bebas-pustaka", "bebas pustaka", "bebas-perpus-mhs", "icon-bebas-perpus.jpg"].includes(iconKey)) {
+        return renderImgIcon("icon-bebas-perpus.jpg", altText);
+      }
+      if (["icon-library.png", "icon-library.jpeg", "icon-library.webp", "icon-library.jpg"].includes(iconKey)) {
         return renderImgIcon(iconKey, altText, "app-icon-img-cover");
       }
-      if (["library", "perpustakaan", "unnes-library", "unnes library", "icon-library.jpg"].includes(iconKey)) {
-        return renderImgIcon("icon-library.jpg", altText, "app-icon-img-cover");
-      }
 
-      // 2. Pencocokan otomatis berdasarkan nama aplikasi
+      // 2. Pencocokan otomatis berdasarkan nama aplikasi (bebas perpus dicek sebelum perpustakaan/library)
       if (
         appName.includes("dashboard informasi") ||
         (appName.includes("dashboard") && appName.includes("sps")) ||
@@ -845,6 +848,12 @@
       }
       if (appName.includes("ktm")) {
         return renderImgIcon("icon-ktm.jpg", altText, "app-icon-img-wide");
+      }
+      if (appName.includes("bebas perpus") || appName.includes("bebas pustaka")) {
+        return renderImgIcon("icon-bebas-perpus.jpg", altText);
+      }
+      if (["library", "perpustakaan", "unnes-library", "unnes library"].includes(iconKey)) {
+        return renderImgIcon("icon-library.jpg", altText, "app-icon-img-cover");
       }
       if (appName.includes("library") || appName.includes("perpustakaan")) {
         return renderImgIcon("icon-library.jpg", altText, "app-icon-img-cover");
