@@ -266,6 +266,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -282,6 +283,15 @@
     .app-icon-img.app-icon-img-wide {
       width: 48px;
       height: 48px;
+    }
+
+    .app-icon-img.app-icon-img-cover,
+    .modal-icon .app-icon-img.app-icon-img-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% center;
+      mix-blend-mode: normal;
     }
 
     .modal-icon .app-icon-img {
@@ -458,6 +468,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
     .modal-title {
@@ -814,6 +825,12 @@
       if (["ktm", "admin-ktm", "kartu-mahasiswa", "icon-ktm.jpg", "icon ktm.jpeg"].includes(iconKey)) {
         return renderImgIcon("icon-ktm.jpg", altText, "app-icon-img-wide");
       }
+      if (["icon-library.png", "icon-library.jpeg", "icon-library.webp"].includes(iconKey)) {
+        return renderImgIcon(iconKey, altText, "app-icon-img-cover");
+      }
+      if (["library", "perpustakaan", "unnes-library", "unnes library", "icon-library.jpg"].includes(iconKey)) {
+        return renderImgIcon("icon-library.jpg", altText, "app-icon-img-cover");
+      }
 
       // 2. Pencocokan otomatis berdasarkan nama aplikasi
       if (
@@ -828,6 +845,9 @@
       }
       if (appName.includes("ktm")) {
         return renderImgIcon("icon-ktm.jpg", altText, "app-icon-img-wide");
+      }
+      if (appName.includes("library") || appName.includes("perpustakaan")) {
+        return renderImgIcon("icon-library.jpg", altText, "app-icon-img-cover");
       }
 
       // 3. Fallback ke ikon SVG bawaan
